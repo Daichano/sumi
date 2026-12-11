@@ -1,0 +1,61 @@
+name: build-catalog
+
+# sumi の部品が全部コンパイルできるかを確かめ、見本アプリ(sumi 見本)を Release に出す。
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-catalog-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Build catalog APK
+        run: gradle :catalog:assembleRelease --stacktrace
+
+      - name: Collect APK
+        id: apk
+        run: |
+          VERSION="0.1.${GITHUB_RUN_NUMBER}"
+          SRC=$(ls catalog/build/outputs/apk/release/*.apk | head -n 1)
+          mkdir -p dist
+          cp "$SRC" "dist/sumi-catalog-${VERSION}.apk"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "### ビルド成功: ${VERSION} (${GITHUB_SHA::7})" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.apk.outputs.version }}
+          name: v${{ steps.apk.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          body: "commit ${{ github.sha }}"
+          files: dist/*.apk
+
+      - name: Summarize failure
+        if: failure()
+        run: |
+          echo "### ビルド失敗" >> "$GITHUB_STEP_SUMMARY"
+          echo "Claude Code に「Actions の失敗ログを読んで直して」と頼んでください。" >> "$GITHUB_STEP_SUMMARY"
