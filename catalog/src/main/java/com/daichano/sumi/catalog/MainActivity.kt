@@ -67,6 +67,7 @@ import com.daichano.sumi.SumiChipRow
 import com.daichano.sumi.SumiFab
 import com.daichano.sumi.SumiIcons
 import com.daichano.sumi.SumiInfoCard
+import com.daichano.sumi.SumiSwitchRow
 import com.daichano.sumi.SumiTag
 import com.daichano.sumi.SumiTextField
 import com.daichano.sumi.SumiTheme
@@ -191,6 +192,8 @@ private fun PartsScreen() {
                 }
             }
             SegmentedControl(listOf("要対応", "通知", "広告", "すべて"), seg, { seg = it })
+            var on by remember { mutableStateOf(true) }
+            SumiSwitchRow("充電中に自動で動かす", on, { on = it }, note = "30分おきに新しい写真を探します")
         }
 
         Group("タグ・印") {

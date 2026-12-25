@@ -42,15 +42,7 @@ fun ProposalCard(
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val c = Sumi.colors
-    Column(
-        modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Sumi.radius.lg))
-            .background(c.surface)
-            .background(Brush.linearGradient(0f to c.claudeMuted, 0.62f to c.claudeMuted.copy(alpha = 0f)))
-            .padding(Sumi.spacing.s5),
-        verticalArrangement = Arrangement.spacedBy(Sumi.spacing.s2),
-    ) {
+    ClaudeCard(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s2)) {
             ClaudeLabel()
             Spacer(Modifier.weight(1f))
@@ -92,4 +84,20 @@ fun ClaudeLabel(text: String = "Claude の提案", modifier: Modifier = Modifier
         Icon(SumiIcons.Sparkles, contentDescription = null, tint = c.claude, modifier = Modifier.size(20.dp))
         Text(text, style = Sumi.type.caption.copy(fontWeight = FontWeight.Medium), color = c.claude)
     }
+}
+
+/** Claude が作ったものを入れる面(左上から淡い青)。提案・要約・Claude の調整の記録だけに使う。 */
+@Composable
+fun ClaudeCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val c = Sumi.colors
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Sumi.radius.lg))
+            .background(c.surface)
+            .background(Brush.linearGradient(0f to c.claudeMuted, 0.62f to c.claudeMuted.copy(alpha = 0f)))
+            .padding(Sumi.spacing.s5),
+        verticalArrangement = Arrangement.spacedBy(Sumi.spacing.s2),
+        content = content,
+    )
 }

@@ -57,13 +57,14 @@ setContent {
 | `CollapsibleSection` | 「期限切れ / 今日 / 完了」の折りたたみ見出し |
 | `AddTaskBar` | 画面下の「+ タスクを追加」 |
 | `SumiTextField` | ラベル・補足・エラー付きの入力欄 |
+| `SumiSwitchRow` | オン・オフの行 |
 | `SumiChip`・`SumiChipRow` | 絞り込み(すべて / icloud / ogat4) |
 | `SegmentedControl` | 要対応 / 通知 / 広告 / すべて |
 | `BottomTabBar`・`SideNav` | 下の丸いタブ(action に `SumiFab` を渡すと右に並ぶ)、Fold 内画面の左列 |
 | `SumiCard`・`SumiInfoCard` | カード、見出し付きカード(要約・予定の候補) |
 | `SumiTag`(Accent / Danger / Info / Neutral)・`Dot`・`Avatar` | 要返信・支払い・予定の候補、小さな印 |
 | `SumiListRow`・`MessageRow`・`TaskRow` | 一覧の行(メール・タスク) |
-| `ProposalCard`・`ClaudeLabel` | Claude の提案。反映する / 直す / 見送る。反映するまで何も変えない |
+| `ProposalCard`・`ClaudeCard`・`ClaudeLabel` | Claude の提案。反映する / 直す / 見送る。反映するまで何も変えない |
 | `CompareView`・`PhotoLabel` | 今と提案の見比べ(押して切り替え)、写真の上の文字 |
 | `PhotoTile`・`SelectionBar` | 写真の一覧、長押しで選択、選択中の上の帯 |
 | `SumiSlider` | 調整。変えた項目だけ印、名前の 2 回押しで戻す |

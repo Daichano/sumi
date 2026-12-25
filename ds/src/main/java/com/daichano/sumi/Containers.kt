@@ -87,8 +87,8 @@ fun SumiInfoCard(
     }
 }
 
-/** タグの色の意味。Accent=要返信・今日、Danger=期限切れ・支払い、Info=予定・メール由来。 */
-enum class SumiTone { Accent, Danger, Info, Neutral }
+/** タグの色の意味。Accent=要返信・今日、Danger=期限切れ・支払い、Info=予定・メール由来、Claude=Claude が作ったもの。 */
+enum class SumiTone { Accent, Danger, Info, Neutral, Claude }
 
 /** 小さなラベル(「要返信」「支払い」「予定の候補」)。 */
 @Composable
@@ -99,6 +99,7 @@ fun SumiTag(text: String, modifier: Modifier = Modifier, tone: SumiTone = SumiTo
         SumiTone.Danger -> c.dangerMuted to c.danger
         SumiTone.Info -> c.infoMuted to c.info
         SumiTone.Neutral -> c.surfaceRaised to c.textSecondary
+        SumiTone.Claude -> c.claudeMuted to c.claude
     }
     Text(
         text,

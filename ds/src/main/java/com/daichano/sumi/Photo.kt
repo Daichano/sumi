@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -171,6 +172,8 @@ fun CompareView(
 /**
  * 調整のスライダー。変えた項目だけ差し色の点が付く。名前を 2 回押すと [default] に戻る。
  * [default] の近くで吸い付き、軽く振動する。縦のスクロールは親に渡す。
+ * [swatch] は名前の前の色見本。[track] を渡すと線をその色で塗る(色相など)。
+ * [detent] を false にすると、印・目盛り・吸い付き・2 回押しをやめる(基準の値がないもの)。
  */
 @Composable
 fun SumiSlider(
@@ -181,18 +184,23 @@ fun SumiSlider(
     range: ClosedFloatingPointRange<Float> = -1f..1f,
     default: Float = 0f,
     format: (Float) -> String = { signed(it) },
+    onValueChangeFinished: (() -> Unit)? = null,
+    swatch: Color? = null,
+    track: Brush? = null,
+    detent: Boolean = true,
 ) {
     val c = Sumi.colors
     val view = LocalView.current
     val change by rememberUpdatedState(onValueChange)
     val current by rememberUpdatedState(value)
+    val finished by rememberUpdatedState(onValueChangeFinished)
     var width by remember { mutableFloatStateOf(1f) }
     val span = range.endInclusive - range.start
-    val changed = kotlin.math.abs(value - default) > span * 0.001f
+    val changed = detent && kotlin.math.abs(value - default) > span * 0.001f
     fun at(x: Float) {
         var v = range.start + (x / width).coerceIn(0f, 1f) * span
-        if (kotlin.math.abs(v - default) < span * 0.02f) v = default
-        if (v == default && current != default) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        if (detent && kotlin.math.abs(v - default) < span * 0.02f) v = default
+        if (detent && v == default && current != default) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         if (v != current) change(v)
     }
     Column(modifier.fillMaxWidth()) {
@@ -201,15 +209,18 @@ fun SumiSlider(
                 Modifier
                     .heightIn(min = 28.dp)
                     .weight(1f)
-                    .pointerInput(default) { detectTapGestures(onDoubleTap = { change(default) }) },
+                    .pointerInput(default, detent) {
+                        if (detent) detectTapGestures(onDoubleTap = { change(default); finished?.invoke() })
+                    },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s2),
             ) {
-                Dot(if (changed) c.accent else Color.Transparent, size = 6.dp)
+                if (changed) Dot(c.accent, size = 6.dp)
+                if (swatch != null) Dot(swatch, size = 12.dp)
                 Text(
                     label,
                     style = Sumi.type.caption.copy(fontWeight = FontWeight.Medium),
-                    color = if (changed) c.textPrimary else c.textSecondary,
+                    color = if (changed || !detent) c.textPrimary else c.textSecondary,
                 )
             }
             Text(format(value), style = Sumi.type.numeric, color = if (changed) c.textPrimary else c.textSecondary)
@@ -223,15 +234,16 @@ fun SumiSlider(
                     contentDescription = label
                     stateDescription = format(value)
                     progressBarRangeInfo = ProgressBarRangeInfo(value, range)
-                    setProgress { change(it.coerceIn(range.start, range.endInclusive)); true }
+                    setProgress { change(it.coerceIn(range.start, range.endInclusive)); finished?.invoke(); true }
                 }
-                .pointerInput(range, default) {
+                .pointerInput(range, default, detent) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         val start = awaitHorizontalTouchSlopOrCancellation(down.id) { ch, _ -> ch.consume() }
                         if (start != null) {
                             at(start.position.x)
                             horizontalDrag(start.id) { ch -> at(ch.position.x); ch.consume() }
+                            finished?.invoke()
                         }
                     }
                 }
@@ -240,9 +252,13 @@ fun SumiSlider(
                     val r = 8.dp.toPx()
                     val dx = size.width * ((default - range.start) / span)
                     val vx = (size.width * ((value - range.start) / span)).coerceIn(r, size.width - r)
-                    drawLine(c.outline, Offset(0f, y), Offset(size.width, y), strokeWidth = 2.dp.toPx())
-                    drawLine(c.textTertiary, Offset(dx, y - 5.dp.toPx()), Offset(dx, y + 5.dp.toPx()), strokeWidth = 1.dp.toPx())
-                    if (changed) drawLine(c.accent, Offset(dx, y), Offset(vx, y), strokeWidth = 2.dp.toPx())
+                    if (track != null) {
+                        drawLine(track, Offset(0f, y), Offset(size.width, y), strokeWidth = 4.dp.toPx())
+                    } else {
+                        drawLine(c.surfaceOverlay, Offset(0f, y), Offset(size.width, y), strokeWidth = 3.dp.toPx())
+                    }
+                    if (detent) drawLine(c.textTertiary, Offset(dx, y - 5.dp.toPx()), Offset(dx, y + 5.dp.toPx()), strokeWidth = 1.dp.toPx())
+                    if (changed) drawLine(c.accent, Offset(dx, y), Offset(vx, y), strokeWidth = 3.dp.toPx())
                     drawCircle(c.textPrimary, r, Offset(vx, y))
                 },
         )

@@ -18,7 +18,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.remember
@@ -261,4 +264,43 @@ fun SideNav(
 @Composable
 fun Dot(color: Color, modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 8.dp) {
     Box(modifier.size(size).clip(RoundedCornerShape(50)).background(color))
+}
+
+/** オン・オフの行。名前と補足、右にスイッチ。行のどこを押しても切り替わる。 */
+@Composable
+fun SumiSwitchRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    note: String? = null,
+    enabled: Boolean = true,
+) {
+    val c = Sumi.colors
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+            .padding(vertical = Sumi.spacing.s1),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s4),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = Sumi.type.list, color = if (enabled) c.textPrimary else c.textDisabled)
+            if (note != null) Text(note, style = Sumi.type.caption, color = c.textSecondary)
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            enabled = enabled,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = c.onAccent,
+                checkedTrackColor = c.accent,
+                uncheckedThumbColor = c.textSecondary,
+                uncheckedTrackColor = c.surfaceRaised,
+                uncheckedBorderColor = c.surfaceOverlay,
+            ),
+        )
+    }
 }
