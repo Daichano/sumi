@@ -51,21 +51,22 @@ import com.daichano.sumi.Dot
 import com.daichano.sumi.MessageRow
 import com.daichano.sumi.NoticeBar
 import com.daichano.sumi.OtpCard
+import com.daichano.sumi.ProposalCard
+import com.daichano.sumi.ProgressCard
+import com.daichano.sumi.ResultBar
+import com.daichano.sumi.SumiResult
+import com.daichano.sumi.SumiIconButton
 import com.daichano.sumi.ScreenHeader
 import com.daichano.sumi.SegmentedControl
 import com.daichano.sumi.Sumi
 import com.daichano.sumi.SumiButton
 import com.daichano.sumi.SumiButtonSize
 import com.daichano.sumi.SumiButtonVariant
-import com.daichano.sumi.SumiCard
-import com.daichano.sumi.SumiCardVariant
 import com.daichano.sumi.SumiChip
 import com.daichano.sumi.SumiChipRow
-import com.daichano.sumi.SumiDivider
 import com.daichano.sumi.SumiFab
 import com.daichano.sumi.SumiIcons
 import com.daichano.sumi.SumiInfoCard
-import com.daichano.sumi.SumiPalette
 import com.daichano.sumi.SumiTag
 import com.daichano.sumi.SumiTextField
 import com.daichano.sumi.SumiTheme
@@ -79,43 +80,39 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            var palette by rememberSaveable { mutableStateOf(SumiPalette.Amber) }
-            SumiTheme(palette) {
-                Catalog(palette, { palette = it })
+            SumiTheme {
+                Catalog()
             }
         }
     }
 }
 
+private val pages = listOf("今日", "受信箱", "メール", "提案", "写真", "部品")
+
 @Composable
-private fun Catalog(palette: SumiPalette, onPalette: (SumiPalette) -> Unit) {
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+private fun Catalog() {
+    var page by rememberSaveable { mutableIntStateOf(0) }
     Column(
         Modifier
             .fillMaxSize()
             .background(Sumi.colors.bg)
-            .statusBarsPadding(),
+            .statusBarsPadding()
+            .navigationBarsPadding(),
     ) {
+        // 見本の切り替え。下のタブは各画面の実物なので、こちらは上に置く
+        SumiChipRow {
+            pages.forEachIndexed { i, s -> SumiChip(s, selected = page == i, onClick = { page = i }) }
+        }
         Box(Modifier.weight(1f)) {
-            when (tab) {
-                0 -> PartsScreen()
-                1 -> PhotoSample()
-                2 -> FumiInboxSample()
-                3 -> FumiDetailSample()
-                else -> TaneTodaySample()
+            when (page) {
+                0 -> TaneTodaySample()
+                1 -> FumiInboxSample()
+                2 -> FumiDetailSample()
+                3 -> ProposalSample()
+                4 -> PhotoSample()
+                else -> PartsScreen()
             }
         }
-        // 色の見比べ。どの画面でもその場で替わる
-        SumiChipRow(Modifier.background(Sumi.colors.bg)) {
-            SumiPalette.entries.forEach { p -> SumiChip(p.label, selected = p == palette, onClick = { onPalette(p) }) }
-        }
-        BottomTabBar(
-            items = listOf("部品", "写真", "受信箱", "メール", "今日"),
-            selectedIndex = tab,
-            onSelect = { tab = it },
-            badges = mapOf(2 to 12),
-            modifier = Modifier.navigationBarsPadding(),
-        )
     }
 }
 
@@ -131,13 +128,13 @@ private fun PartsScreen() {
             .verticalScroll(rememberScrollState())
             .padding(bottom = Sumi.spacing.s8),
     ) {
-        ScreenHeader(title = "部品", overline = "sumi 見本 v${BuildConfig.VERSION_NAME} (${BuildConfig.GIT_SHA})")
+        ScreenHeader(title = "部品", subtitle = "sumi 見本 v${BuildConfig.VERSION_NAME} (${BuildConfig.GIT_SHA})")
 
         Group("色") {
             val swatches = listOf(
                 "bg" to c.bg, "surface" to c.surface, "raised" to c.surfaceRaised, "overlay" to c.surfaceOverlay,
                 "outline" to c.outline, "text-1" to c.textPrimary, "text-2" to c.textSecondary, "text-3" to c.textTertiary,
-                "accent" to c.accent, "danger" to c.danger, "info" to c.info, "disabled" to c.textDisabled,
+                "accent" to c.accent, "claude" to c.claude, "danger" to c.danger, "info" to c.info,
             )
             swatches.chunked(4).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s2)) {
@@ -159,8 +156,8 @@ private fun PartsScreen() {
 
         Group("文字") {
             val t = Sumi.type
-            Sample("display", t.display, "12:48")
-            Sample("title", t.title, "受け箱")
+            Sample("display", t.display, "受信箱 12:48")
+            Sample("title", t.title, "少し明るくする")
             Sample("heading", t.heading, "歯医者の予約")
             Sample("body", t.body, "直してから入れる。勝手には入りません。")
             Sample("list", t.list, "請求書の PDF を確認する")
@@ -171,13 +168,13 @@ private fun PartsScreen() {
         Group("ボタン") {
             SumiButton("カレンダーに追加", onClick = {}, block = true)
             Row(horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s2)) {
-                SumiButton("受け箱へ送る", onClick = {}, variant = SumiButtonVariant.Outlined, modifier = Modifier.weight(1f))
+                SumiButton("受け箱へ送る", onClick = {}, variant = SumiButtonVariant.Tonal, modifier = Modifier.weight(1f))
                 SumiButton("あとで", onClick = {}, variant = SumiButtonVariant.Text)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s2)) {
-                SumiButton("送信中", onClick = {}, loading = true)
-                SumiButton("押せない", onClick = {}, enabled = false, variant = SumiButtonVariant.Outlined)
-                SumiButton("小", onClick = {}, size = SumiButtonSize.Small, variant = SumiButtonVariant.Outlined)
+                SumiButton("送信中", onClick = {}, loading = true, size = SumiButtonSize.Medium)
+                SumiButton("押せない", onClick = {}, enabled = false, size = SumiButtonSize.Medium, variant = SumiButtonVariant.Tonal)
+                SumiButton("小", onClick = {}, size = SumiButtonSize.Small, variant = SumiButtonVariant.Tonal)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s4)) {
                 SumiFab(SumiIcons.Pencil, contentDescription = "新規作成", onClick = {})
@@ -235,11 +232,11 @@ private fun PartsScreen() {
             SumiInfoCard("要約(Claude)") {
                 Text("12/18(木)19:00 の予約確認。変更・キャンセルは前日 18時まで電話で。", style = Sumi.type.body, color = c.textPrimary)
             }
-            SumiInfoCard("予定の候補", variant = SumiCardVariant.Outlined, dot = c.info) {
+            SumiInfoCard("予定の候補", dot = c.info) {
                 Text("歯医者 ・ 12/18(木) 19:00–20:00", style = Sumi.type.heading, color = c.textPrimary)
                 Row(horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s2)) {
-                    SumiButton("受け箱へ送る", {}, variant = SumiButtonVariant.Outlined, modifier = Modifier.weight(1f))
-                    SumiButton("カレンダーに追加", {}, modifier = Modifier.weight(1.4f))
+                    SumiButton("受け箱へ", {}, size = SumiButtonSize.Medium, variant = SumiButtonVariant.Tonal, modifier = Modifier.weight(1f))
+                    SumiButton("追加", {}, size = SumiButtonSize.Medium, modifier = Modifier.weight(1f))
                 }
             }
             NoticeBar(
@@ -290,62 +287,57 @@ private fun copy(ctx: Context, text: String) {
 
 // ───────────── fumi の画面案 ─────────────
 
-private data class Mail(
-    val sender: String, val account: String, val time: String, val subject: String, val snippet: String,
-    val unread: Boolean, val importance: Int, val tags: List<Pair<String, SumiTone>>,
-)
+private data class Mail(val sender: String, val time: String, val subject: String, val snippet: String, val unread: Boolean)
 
 private val mails = listOf(
-    Mail("歯科クリニック", "ogat4", "9:12", "ご予約の確認(12/18 19:00)", "12/18 19:00 の予約確認。変更は前日まで。", true, 3,
-        listOf("要返信" to SumiTone.Accent, "予定の候補" to SumiTone.Info)),
-    Mail("Hilton Honors", "icloud", "8:40", "ご利用明細のお知らせ", "12月分の明細が確定。引き落としは 1/10。", true, 2,
-        listOf("支払い" to SumiTone.Danger)),
-    Mail("箱根の宿", "ogat4", "12/9", "ご宿泊のご案内", "1/10 15:00 チェックイン。駐車場あり。", false, 0,
-        listOf("予定の候補" to SumiTone.Info)),
+    Mail("歯科クリニック", "9:12", "ご予約の確認", "12/18 19:00。変更は前日まで", true),
+    Mail("Hilton Honors", "8:40", "ご利用明細のお知らせ", "引き落としは 1/10", true),
+    Mail("箱根の宿", "昨日", "ご宿泊のご案内", "1/10 15:00 チェックイン", false),
+    Mail("GitHub", "昨日", "ビルドが完了しました", "hb-raw v0.1.29", false),
 )
 
 @Composable
 private fun FumiInboxSample() {
     val ctx = LocalContext.current
-    var account by remember { mutableIntStateOf(0) }
-    var seg by remember { mutableIntStateOf(0) }
+    var tab by remember { mutableIntStateOf(0) }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize()) {
-            item { ScreenHeader(title = "受信箱", overline = "fumi", count = 12) }
             item {
-                SumiChipRow(Modifier.padding(bottom = 10.dp)) {
-                    listOf("すべて", "icloud", "ogat4").forEachIndexed { i, s ->
-                        SumiChip(s, selected = account == i, onClick = { account = i })
-                    }
+                ScreenHeader(title = "受信箱", subtitle = "要対応が2件") {
+                    SumiIconButton(SumiIcons.Search, contentDescription = "検索", onClick = {})
                 }
-            }
-            item {
-                SegmentedControl(
-                    listOf("要対応", "通知", "広告", "すべて"), seg, { seg = it },
-                    modifier = Modifier.padding(horizontal = Sumi.spacing.screen).padding(bottom = 10.dp),
-                )
             }
             item {
                 OtpCard(
                     code = "482913",
                     meta = "認証コード ・ Apple ・ 2分前",
                     onCopy = { copy(ctx, "482913") },
-                    modifier = Modifier.padding(horizontal = Sumi.spacing.screen).padding(bottom = Sumi.spacing.s2),
+                    modifier = Modifier.padding(horizontal = Sumi.spacing.card).padding(bottom = Sumi.spacing.s2),
                 )
             }
             items(mails.size) { i ->
                 val m = mails[i]
+                if (i > 0 && mails[i - 1].unread && !m.unread) {
+                    Text(
+                        "読むだけ",
+                        style = Sumi.type.caption,
+                        color = Sumi.colors.textSecondary,
+                        modifier = Modifier.padding(start = Sumi.spacing.screen, top = Sumi.spacing.s5),
+                    )
+                }
                 MessageRow(
                     sender = m.sender, subject = m.subject, snippet = m.snippet, time = m.time,
-                    unread = m.unread, importance = m.importance, account = m.account, onClick = {},
-                    tags = { m.tags.forEach { (t, tone) -> SumiTag(t, tone = tone) } },
+                    unread = m.unread, onClick = {},
                 )
             }
-            item { Spacer(Modifier.height(96.dp)) }
+            item { Spacer(Modifier.height(100.dp)) }
         }
-        SumiFab(
-            SumiIcons.Pencil, contentDescription = "新規作成", onClick = {},
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = Sumi.spacing.screen, bottom = Sumi.spacing.s6),
+        BottomTabBar(
+            items = listOf("受信箱", "やること", "整理"),
+            selectedIndex = tab,
+            onSelect = { tab = it },
+            modifier = Modifier.align(Alignment.BottomCenter),
+            action = { SumiFab(SumiIcons.Pencil, contentDescription = "書く", onClick = {}) },
         )
     }
 }
@@ -373,11 +365,11 @@ private fun FumiDetailSample() {
             SumiInfoCard("要約(Claude)") {
                 Text("12/18(木)19:00 の予約確認。変更・キャンセルは前日 18時まで電話で。", style = Sumi.type.body, color = c.textPrimary)
             }
-            SumiInfoCard("予定の候補", variant = SumiCardVariant.Outlined, dot = c.info) {
+            SumiInfoCard("予定の候補", dot = c.info) {
                 Text("歯医者 ・ 12/18(木) 19:00–20:00", style = Sumi.type.heading, color = c.textPrimary)
                 Row(horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s2)) {
-                    SumiButton("受け箱へ送る", {}, variant = SumiButtonVariant.Outlined, modifier = Modifier.weight(1f))
-                    SumiButton("カレンダーに追加", {}, variant = SumiButtonVariant.Outlined, modifier = Modifier.weight(1.4f))
+                    SumiButton("受け箱へ", {}, size = SumiButtonSize.Medium, variant = SumiButtonVariant.Tonal, modifier = Modifier.weight(1f))
+                    SumiButton("追加", {}, size = SumiButtonSize.Medium, variant = SumiButtonVariant.Tonal, modifier = Modifier.weight(1f))
                 }
             }
             NoticeBar("外部の画像 3件を止めています", actions = listOf(BarAction("表示") {}, BarAction("テキスト") {}))
@@ -394,7 +386,7 @@ private fun FumiDetailSample() {
             }
         }
         BottomActionBar {
-            SumiButton("転送", {}, variant = SumiButtonVariant.Outlined, modifier = Modifier.weight(1f))
+            SumiButton("転送", {}, variant = SumiButtonVariant.Tonal, modifier = Modifier.weight(1f))
             SumiButton("返信", {}, modifier = Modifier.weight(2f))
         }
     }
@@ -404,47 +396,49 @@ private fun FumiDetailSample() {
 
 @Composable
 private fun TaneTodaySample() {
-    val c = Sumi.colors
-    val tasks = remember {
-        mutableStateListOf(
-            Triple("請求書の PDF を確認する", "期限切れ ・ 12/10", true),
-            Triple("歯医者の予約を入れる", "今日", false),
-            Triple("箱根の宿に駐車場を確認", "今日 ・ fumi から", false),
-        )
-    }
-    val done = remember { mutableStateListOf<Int>() }
-    Column(Modifier.fillMaxSize()) {
-        ScreenHeader(title = "今日", overline = "tane", count = tasks.size - done.size)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            CollapsibleSection("期限切れ", count = 1, titleColor = c.danger) {
-                TaskRow(
-                    tasks[0].first, 0 in done, { if (it) done.add(0) else done.remove(0) },
-                    meta = tasks[0].second, metaColor = c.danger,
+    var tab by remember { mutableIntStateOf(0) }
+    val tasks = remember { mutableStateListOf("歯科の予約を返信する" to "メール", "猫のごはんを注文する" to "今日", "洗濯物をたたむ" to "今日") }
+    val done = remember { mutableStateListOf(2) }
+    var proposal by remember { mutableIntStateOf(0) } // 0=表示 1=反映した 2=見送った
+    var adding by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 100.dp)) {
+            ScreenHeader(title = "今日", subtitle = "12月26日 土曜日") {
+                SumiIconButton(SumiIcons.More, contentDescription = "設定", onClick = {})
+            }
+            tasks.forEachIndexed { i, (title, meta) ->
+                TaskRow(title, i in done, { if (it) done.add(i) else done.remove(i) }, meta = meta)
+            }
+            if (adding) {
+                AddTaskBar(
+                    onAdd = { tasks.add(it to "今日"); adding = false },
+                    modifier = Modifier.padding(horizontal = Sumi.spacing.card, vertical = Sumi.spacing.s2),
                 )
             }
-            CollapsibleSection("今日", count = 2) {
-                for (i in 1..2) {
-                    TaskRow(
-                        tasks[i].first, i in done, { if (it) done.add(i) else done.remove(i) },
-                        meta = tasks[i].second,
-                        tags = if (i == 2) ({ SumiTag("提案", tone = SumiTone.Info) }) else null,
+            Column(Modifier.padding(horizontal = Sumi.spacing.card).padding(top = Sumi.spacing.s4)) {
+                when (proposal) {
+                    0 -> ProposalCard(
+                        kind = "予定", title = "箱根の宿を予定に入れる", reason = "1/10 15:00。宿のメールから",
+                        onAccept = { proposal = 1 }, onDismiss = { proposal = 2 },
+                    )
+                    1 -> ResultBar("予定に入れました", action = BarAction("元に戻す") { proposal = 0 })
+                    else -> ResultBar(
+                        "提案を見送りました", detail = "予定は元のままです", result = SumiResult.Waiting,
+                        action = BarAction("もう一度見る") { proposal = 0 },
                     )
                 }
             }
-            CollapsibleSection("完了", count = done.size, initiallyOpen = false) {
-                if (done.isEmpty()) {
-                    Text(
-                        "まだありません",
-                        style = Sumi.type.caption,
-                        color = c.textTertiary,
-                        modifier = Modifier.padding(horizontal = Sumi.spacing.screen, vertical = Sumi.spacing.s2),
-                    )
-                }
-            }
+            ProgressCard(
+                "写真を現像中", "12枚中5枚。あと約1分", 5f / 12f,
+                Modifier.padding(horizontal = Sumi.spacing.screen).padding(top = Sumi.spacing.s4),
+            )
         }
-        AddTaskBar(
-            onAdd = { tasks.add(Triple(it, "今日", false)) },
-            modifier = Modifier.padding(horizontal = Sumi.spacing.screen, vertical = Sumi.spacing.s3),
+        BottomTabBar(
+            items = listOf("今日", "予定", "すべて"),
+            selectedIndex = tab,
+            onSelect = { tab = it },
+            modifier = Modifier.align(Alignment.BottomCenter),
+            action = { SumiFab(SumiIcons.Plus, contentDescription = "追加", onClick = { adding = !adding }) },
         )
     }
 }

@@ -33,5 +33,4 @@ dependencies {
     api("androidx.compose.ui:ui")
     api("androidx.compose.material3:material3")
     api("androidx.compose.foundation:foundation")
-    implementation("androidx.compose.ui:ui-text-google-fonts")
 }

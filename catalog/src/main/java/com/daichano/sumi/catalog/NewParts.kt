@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,12 +25,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.RectangleShape
 import com.daichano.sumi.BarAction
 import com.daichano.sumi.BottomActionBar
 import com.daichano.sumi.CompareView
 import com.daichano.sumi.PhotoTile
 import com.daichano.sumi.ProgressCard
-import com.daichano.sumi.ProposalCard
+import com.daichano.sumi.ClaudeLabel
+import com.daichano.sumi.SumiIconButton
+import com.daichano.sumi.SumiIcons
 import com.daichano.sumi.ResultBar
 import com.daichano.sumi.ScreenHeader
 import com.daichano.sumi.SelectionBar
@@ -91,15 +95,61 @@ internal fun FeedbackParts() {
     }
 }
 
-/** 写真アプリの見本。提案の見比べ、長押しでの選択、元に戻す、スライダー。 */
+/** hb-raw の提案画面。写真を上いっぱいに出し、下の「今 / 提案」で見比べる。 */
+@Composable
+internal fun ProposalSample() {
+    val c = Sumi.colors
+    var state by remember { mutableIntStateOf(0) } // 0=提案 1=反映した 2=見送った
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxWidth().weight(1f)) {
+            CompareView(
+                Modifier.fillMaxSize(), shape = RectangleShape,
+                before = { Picture(0, 0.65f) }, after = { Picture(0, 1f) },
+            )
+            Row(Modifier.fillMaxWidth().padding(Sumi.spacing.s4), horizontalArrangement = Arrangement.SpaceBetween) {
+                SumiIconButton(SumiIcons.Back, contentDescription = "戻る", onClick = {}, container = c.scrim)
+                SumiIconButton(SumiIcons.More, contentDescription = "設定", onClick = {}, container = c.scrim)
+            }
+        }
+        Column(Modifier.fillMaxWidth().padding(horizontal = Sumi.spacing.screen, vertical = Sumi.spacing.s5)) {
+            ClaudeLabel()
+            Text("少し明るくする", style = Sumi.type.title, color = c.textPrimary, modifier = Modifier.padding(top = Sumi.spacing.s2))
+            Text("顔の毛が暗め。白飛びは増えません", style = Sumi.type.list, color = c.textSecondary)
+            Row(Modifier.fillMaxWidth().padding(top = Sumi.spacing.s4)) {
+                listOf("明るさ" to "+0.30", "影" to "+0.12", "白飛び" to "0.1%").forEach { (name, value) ->
+                    Column(Modifier.weight(1f)) {
+                        Text(name, style = Sumi.type.caption, color = c.textSecondary)
+                        Text(value, style = Sumi.type.heading, color = c.textPrimary)
+                    }
+                }
+            }
+        }
+        if (state == 0) {
+            BottomActionBar {
+                SumiButton(
+                    "見送る", { state = 2 },
+                    modifier = Modifier.weight(1f), variant = SumiButtonVariant.Text, contentColor = c.textSecondary,
+                )
+                SumiButton("反映する", { state = 1 }, modifier = Modifier.weight(2f))
+            }
+        } else {
+            ResultBar(
+                if (state == 1) "提案を反映しました" else "提案を見送りました",
+                result = if (state == 1) SumiResult.Done else SumiResult.Waiting,
+                action = BarAction("元に戻す") { state = 0 },
+                modifier = Modifier.padding(horizontal = Sumi.spacing.card).padding(bottom = Sumi.spacing.s5),
+            )
+        }
+    }
+}
+
+/** 写真の一覧の見本。長押しでの選択、元に戻す、スライダー。 */
 @Composable
 internal fun PhotoSample() {
     val hidden = remember { mutableStateListOf<Int>() }
     val picked = remember { mutableStateListOf<Int>() }
     var selecting by remember { mutableStateOf(false) }
     var undo by remember { mutableStateOf<List<Int>?>(null) }
-    var applied by remember { mutableStateOf(false) }
-    var dismissed by remember { mutableStateOf(false) }
     var light by remember { mutableFloatStateOf(0f) }
     var contrast by remember { mutableFloatStateOf(0f) }
     val shown = (0 until 9).filter { it !in hidden }
@@ -114,29 +164,14 @@ internal fun PhotoSample() {
                 )
             }
         } else {
-            ScreenHeader(title = "写真", overline = "hb-raw の見本")
+            ScreenHeader(title = "写真", subtitle = "長押しで選べます") {
+                SumiIconButton(SumiIcons.More, contentDescription = "設定", onClick = {})
+            }
         }
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Sumi.spacing.screen, vertical = Sumi.spacing.s2),
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Sumi.spacing.card, vertical = Sumi.spacing.s2),
             verticalArrangement = Arrangement.spacedBy(Sumi.spacing.s4),
         ) {
-            if (!selecting && !dismissed && !applied) {
-                ProposalCard(
-                    kind = "写真", title = "猫の写真を少し明るくする", reason = "顔の毛が暗め",
-                    onAccept = { applied = true }, onDismiss = { dismissed = true }, onEdit = {},
-                ) {
-                    CompareView(
-                        Modifier.fillMaxWidth().aspectRatio(1.3f),
-                        before = { Picture(0, 0.65f) }, after = { Picture(0, 1f) },
-                    )
-                }
-            }
-            if (applied) {
-                ResultBar("提案を反映しました", action = BarAction("元に戻す") { applied = false })
-            }
-            if (dismissed) {
-                ResultBar("提案を見送りました", detail = "写真は元のままです", result = SumiResult.Waiting, action = BarAction("もう一度見る") { dismissed = false })
-            }
             Column(verticalArrangement = Arrangement.spacedBy(Sumi.spacing.s1)) {
                 shown.chunked(3).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s1)) {
@@ -160,7 +195,7 @@ internal fun PhotoSample() {
                 }
             }
             if (!selecting) {
-                Column {
+                Column(Modifier.padding(horizontal = Sumi.spacing.s3)) {
                     SumiSlider("明るさ", light, { light = it }, range = -3f..3f)
                     SumiSlider("コントラスト", contrast, { contrast = it })
                 }
@@ -185,7 +220,7 @@ internal fun PhotoSample() {
                         undo = ids
                         endSelect()
                     },
-                    modifier = Modifier.weight(1f), variant = SumiButtonVariant.Outlined, enabled = picked.isNotEmpty(),
+                    modifier = Modifier.weight(1f), variant = SumiButtonVariant.Tonal, enabled = picked.isNotEmpty(),
                 )
             }
         }

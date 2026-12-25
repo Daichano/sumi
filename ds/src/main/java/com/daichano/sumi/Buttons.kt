@@ -1,7 +1,6 @@
 package com.daichano.sumi
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,11 +28,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** 塗り(琥珀・1画面に1つ)→ 枠線 → 文字 の3段。 */
-enum class SumiButtonVariant { Filled, Outlined, Text }
+/** 白い塗り(1画面に1つ)→ 灰の塗り → 文字 の3段。 */
+enum class SumiButtonVariant {
+    Filled, Tonal, Text;
 
-/** 高さ。Large=48(基本)、Medium=44(カードの中)、Small=36(バーの中)。 */
-enum class SumiButtonSize(val height: Dp) { Large(48.dp), Medium(44.dp), Small(36.dp) }
+    companion object {
+        @Deprecated("枠線はやめた。Tonal を使う", ReplaceWith("SumiButtonVariant.Tonal"))
+        val Outlined = Tonal
+    }
+}
+
+/** 高さ。Large=56(画面の主操作)、Medium=48(カードの中)、Small=40(バーの中)。 */
+enum class SumiButtonSize(val height: Dp) { Large(56.dp), Medium(48.dp), Small(40.dp) }
 
 /**
  * sumi のボタン。文言は動詞(「追加」「保存」)。
@@ -53,12 +59,11 @@ fun SumiButton(
     contentColor: Color? = null,
 ) {
     val c = Sumi.colors
-    val r = Sumi.radius
-    val shape = RoundedCornerShape(r.sm)
-    val (bg, fg, border) = when (variant) {
-        SumiButtonVariant.Filled -> Triple(c.accent, c.onAccent, Color.Transparent)
-        SumiButtonVariant.Outlined -> Triple(Color.Transparent, c.textPrimary, c.outline)
-        SumiButtonVariant.Text -> Triple(Color.Transparent, c.accent, Color.Transparent)
+    val shape = RoundedCornerShape(50)
+    val (bg, fg) = when (variant) {
+        SumiButtonVariant.Filled -> c.accent to c.onAccent
+        SumiButtonVariant.Tonal -> c.surfaceRaised to c.textPrimary
+        SumiButtonVariant.Text -> Color.Transparent to c.textPrimary
     }
     val fgColor = contentColor ?: fg
     val alpha = when {
@@ -66,8 +71,8 @@ fun SumiButton(
         loading -> SumiOpacity.loading
         else -> 1f
     }
-    val hPad = if (variant == SumiButtonVariant.Text) Sumi.spacing.s2 else Sumi.spacing.s4
-    val weight = if (variant == SumiButtonVariant.Outlined) FontWeight.Medium else FontWeight.Bold
+    val hPad = if (variant == SumiButtonVariant.Text) Sumi.spacing.s4 else Sumi.spacing.s6
+    val weight = if (variant == SumiButtonVariant.Tonal) FontWeight.Medium else FontWeight.SemiBold
 
     Box(
         modifier = modifier
@@ -76,7 +81,6 @@ fun SumiButton(
             .alpha(alpha)
             .clip(shape)
             .background(bg)
-            .border(1.dp, border, shape)
             .clickable(enabled = enabled && !loading, role = Role.Button, onClick = onClick)
             .semantics { if (loading) stateDescription = "処理中" }
             .padding(horizontal = hPad),
@@ -87,7 +91,7 @@ fun SumiButton(
             horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s2),
         ) {
             if (leadingIcon != null) {
-                Icon(leadingIcon, contentDescription = null, tint = fgColor, modifier = Modifier.size(18.dp))
+                Icon(leadingIcon, contentDescription = null, tint = fgColor, modifier = Modifier.size(20.dp))
             }
             Text(
                 text = text,
@@ -100,30 +104,32 @@ fun SumiButton(
     }
 }
 
-/** アイコンだけのボタン(44dp 四方)。戻る・閉じる など。 */
+/** アイコンだけの丸いボタン(48dp)。戻る・設定 など。写真の上では [container] に `Sumi.colors.scrim` を渡す。 */
 @Composable
 fun SumiIconButton(
     icon: ImageVector,
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    tint: Color = Sumi.colors.textSecondary,
+    tint: Color = Sumi.colors.textPrimary,
     enabled: Boolean = true,
+    container: Color = Color.Transparent,
 ) {
     Box(
         modifier = modifier
-            .size(44.dp)
-            .clip(RoundedCornerShape(Sumi.radius.sm))
+            .size(48.dp)
+            .clip(RoundedCornerShape(50))
+            .background(container)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { this.contentDescription = contentDescription }
             .alpha(if (enabled) 1f else SumiOpacity.disabled),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
     }
 }
 
-/** 画面右下の主操作(56dp・琥珀)。塗りボタンと同じ画面には置かない。 */
+/** 画面右下の主操作(60dp・白い丸)。下のタブと並べるときは [BottomTabBar] の action に渡す。塗りボタンと同じ画面には置かない。 */
 @Composable
 fun SumiFab(
     icon: ImageVector,
@@ -134,8 +140,8 @@ fun SumiFab(
     val c = Sumi.colors
     Box(
         modifier = modifier
-            .size(56.dp)
-            .clip(RoundedCornerShape(Sumi.radius.lg))
+            .size(60.dp)
+            .clip(RoundedCornerShape(50))
             .background(c.accent)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { this.contentDescription = contentDescription },

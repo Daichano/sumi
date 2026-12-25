@@ -1,6 +1,6 @@
 # sumi(Compose 版)
 
-自作 Android アプリ(fumi・tane・niwa・hb-raw・tomoshibi)が共通で使う、見た目の決まりと部品。墨のダークの地に琥珀を1色だけ差す。
+自作 Android アプリ(fumi・tane・niwa・hb-raw・tomoshibi)が共通で使う、見た目の決まりと部品。黒に近い地に白と灰だけで作り、余白と文字の大きさで見せる。色が付くのは Claude の提案と警告だけ。
 
 - 決まりの正本: デザインシステム「sumi」 https://claude.ai/artifact/7imswinKXLQNcqiSEUpoy1
 - 画面案: キャンバス「自作アプリ 共通デザイン案」 https://claude.ai/artifact/UqBq46bzM3YwBXmUFYbdKS
@@ -43,28 +43,28 @@ setContent {
 ```
 
 - `Sumi.colors` / `Sumi.type` / `Sumi.spacing` / `Sumi.radius`、`SumiOpacity`
-- `Sumi.spacing.screen` は画面の左右の余白(幅 600dp 未満 16dp、以上 24dp。Fold の内画面で自動で広がる)
+- `Sumi.spacing.screen` は画面の左右の余白(幅 600dp 未満 24dp、以上 32dp。Fold の内画面で自動で広がる)。面を置くときは `Sumi.spacing.card`(12dp / 20dp)
 - M3 の部品を使っても sumi の色になる(colorScheme を対応させてある)。ダイナミックカラーは使わない
-- フォントは Noto Sans JP(Google Fonts のダウンロード型)。APK には入らない
+- 英数字は Google Sans Flex(同梱、約 150KB)。日本語は端末の標準フォント
 
 ## 部品
 
 | 部品 | 使う所 |
 |---|---|
-| `SumiButton`(Filled / Outlined / Text、Large 48・Medium 44・Small 36) | 塗りは1画面に1つ |
+| `SumiButton`(Filled / Tonal / Text、Large 56・Medium 48・Small 40) | 塗りは1画面に1つ |
 | `SumiIconButton`・`SumiFab`・`SumiButtonRow` | 戻る・閉じる、画面右下の主操作 |
-| `TaskCheck` | 丸チェック。完了で琥珀に塗られて弾み、軽く振動 |
+| `TaskCheck` | 丸チェック。完了で白く塗られて弾み、軽く振動 |
 | `CollapsibleSection` | 「期限切れ / 今日 / 完了」の折りたたみ見出し |
 | `AddTaskBar` | 画面下の「+ タスクを追加」 |
 | `SumiTextField` | ラベル・補足・エラー付きの入力欄 |
 | `SumiChip`・`SumiChipRow` | 絞り込み(すべて / icloud / ogat4) |
 | `SegmentedControl` | 要対応 / 通知 / 広告 / すべて |
-| `BottomTabBar`・`SideNav` | 下のタブ、Fold 内画面の左列 |
+| `BottomTabBar`・`SideNav` | 下の丸いタブ(action に `SumiFab` を渡すと右に並ぶ)、Fold 内画面の左列 |
 | `SumiCard`・`SumiInfoCard` | カード、見出し付きカード(要約・予定の候補) |
-| `SumiTag`(Accent / Danger / Info / Neutral)・`Dot`・`Avatar` | 要返信・支払い・予定の候補、未読の点 |
+| `SumiTag`(Accent / Danger / Info / Neutral)・`Dot`・`Avatar` | 要返信・支払い・予定の候補、小さな印 |
 | `SumiListRow`・`MessageRow`・`TaskRow` | 一覧の行(メール・タスク) |
-| `ProposalCard` | Claude の提案。反映する / 直す / 見送る。反映するまで何も変えない |
-| `CompareView`・`PhotoLabel` | 今と提案の見比べ(線を動かす) |
+| `ProposalCard`・`ClaudeLabel` | Claude の提案。反映する / 直す / 見送る。反映するまで何も変えない |
+| `CompareView`・`PhotoLabel` | 今と提案の見比べ(押して切り替え)、写真の上の文字 |
 | `PhotoTile`・`SelectionBar` | 写真の一覧、長押しで選択、選択中の上の帯 |
 | `SumiSlider` | 調整。変えた項目だけ印、名前の 2 回押しで戻す |
 | `UndoBar`・`ResultBar`・`ProgressCard` | 元に戻す(4 秒)、完了・失敗・送信待ち、進み具合 |
@@ -75,6 +75,11 @@ setContent {
 
 ## tokens.json にない値
 
-- `infoMuted`(info の 14%):タグ「予定の候補」の地。画面案で使っているので追加した
+- `infoMuted`(info の 12%):タグ「予定の候補」の地
 - タグの文字 13sp(画面案どおり。ほかは 14sp 未満を使わない)
-- 太さ 500:枠線ボタンとタブ・チップの非選択だけ
+- `scrim`(surface-raised の 86%):写真の上に載せるボタンの地
+
+## 同梱しているもの
+
+- Google Sans Flex(SIL OFL 1.1)`ds/licenses/google-sans-flex-OFL.txt`
+- Hugeicons 無料版の形(MIT)`ds/licenses/hugeicons-MIT.md`

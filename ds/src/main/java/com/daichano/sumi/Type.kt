@@ -1,32 +1,33 @@
 package com.daichano.sumi
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.googlefonts.Font
-import androidx.compose.ui.text.googlefonts.GoogleFont
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
-private val provider = GoogleFont.Provider(
-    providerAuthority = "com.google.android.gms.fonts",
-    providerPackage = "com.google.android.gms",
-    certificates = R.array.com_google_android_gms_fonts_certs,
+@OptIn(ExperimentalTextApi::class)
+private fun google(weight: FontWeight) = Font(
+    resId = R.font.google_sans_flex,
+    weight = weight,
+    variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
 )
-private val notoJp = GoogleFont("Noto Sans JP")
 
 /**
- * Noto Sans JP(Google Fonts のダウンロード型)。APK に入れないので軽い。
- * 初回は端末が取りに行き、取れないあいだは端末の標準フォントで出る。
- * 太さは 400 と 700 が基本。500 は枠線ボタンとタブの非選択だけ。
+ * 英数字は Google Sans Flex(OFL。APK に同梱、約 150KB)。日本語は入っていないので端末の標準フォントで出る。
+ * 太さは 400(ふつう)・500(見出し)・600(強調・ボタン)。
  */
-val NotoSansJp: FontFamily = FontFamily(
-    Font(googleFont = notoJp, fontProvider = provider, weight = FontWeight.Normal),
-    Font(googleFont = notoJp, fontProvider = provider, weight = FontWeight.Medium),
-    Font(googleFont = notoJp, fontProvider = provider, weight = FontWeight.Bold),
+val SumiSans: FontFamily = FontFamily(
+    google(FontWeight.Normal),
+    google(FontWeight.Medium),
+    google(FontWeight.SemiBold),
+    google(FontWeight.Bold),
 )
 
 private val centered = LineHeightStyle(
@@ -39,7 +40,7 @@ private fun style(
     size: Int,
     lineHeight: Double,
     weight: FontWeight,
-    spacing: TextUnit = 0.02.em,
+    spacing: TextUnit = 0.em,
     tnum: Boolean = false,
 ) = TextStyle(
     fontFamily = family,
@@ -54,13 +55,13 @@ private fun style(
 /** sumi の文字(tokens.json の Text グループ)。14sp 未満は使わない(タグだけ 13sp)。 */
 @Immutable
 data class SumiTypography(
-    /** niwa の時計など。数字は桁そろえ。 */
+    /** 画面の見出し(受信箱・今日)と時計。数字は桁そろえ。 */
     val display: TextStyle,
-    /** 画面の見出し。 */
+    /** 詳細の題名・提案の題名。 */
     val title: TextStyle,
     /** カードの題名・セクション見出し。 */
     val heading: TextStyle,
-    /** 本文(DADS Std-16N-170)。 */
+    /** 本文。 */
     val body: TextStyle,
     /** 長文。Fold の内画面。 */
     val bodyLong: TextStyle,
@@ -76,15 +77,15 @@ data class SumiTypography(
     val numeric: TextStyle,
 )
 
-fun sumiTypography(family: FontFamily = NotoSansJp) = SumiTypography(
-    display = style(family, 32, 1.4, FontWeight.Bold, spacing = 0.01.em, tnum = true),
-    title = style(family, 22, 1.5, FontWeight.Bold),
-    heading = style(family, 17, 1.5, FontWeight.Bold),
+fun sumiTypography(family: FontFamily = SumiSans) = SumiTypography(
+    display = style(family, 34, 1.2, FontWeight.Medium, tnum = true),
+    title = style(family, 26, 1.3, FontWeight.Medium),
+    heading = style(family, 18, 1.4, FontWeight.Medium),
     body = style(family, 16, 1.7, FontWeight.Normal),
     bodyLong = style(family, 18, 1.6, FontWeight.Normal),
-    list = style(family, 16, 1.3, FontWeight.Normal),
-    label = style(family, 15, 1.0, FontWeight.Bold),
+    list = style(family, 16, 1.4, FontWeight.Normal),
+    label = style(family, 15, 1.2, FontWeight.SemiBold),
     caption = style(family, 14, 1.5, FontWeight.Normal),
-    tag = style(family, 13, 1.6, FontWeight.Bold),
+    tag = style(family, 13, 1.6, FontWeight.Medium),
     numeric = style(family, 14, 1.5, FontWeight.Normal, tnum = true),
 )

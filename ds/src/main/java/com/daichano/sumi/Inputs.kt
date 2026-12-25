@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -77,7 +78,7 @@ fun CollapsibleSection(
                 SumiIcons.ChevronDown,
                 contentDescription = null,
                 tint = c.textSecondary,
-                modifier = Modifier.size(14.dp).rotate(angle),
+                modifier = Modifier.size(18.dp).rotate(angle),
             )
             Text(title, style = Sumi.type.label, color = titleColor)
             if (count != null) {
@@ -107,7 +108,7 @@ fun AddTaskBar(
     val c = Sumi.colors
     var text by rememberSaveable { mutableStateOf("") }
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(Sumi.radius.md)
+    val shape = RoundedCornerShape(50)
     fun submit() {
         val v = text.trim()
         if (v.isNotEmpty()) {
@@ -118,11 +119,11 @@ fun AddTaskBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = 56.dp)
             .clip(shape)
-            .background(c.surface)
-            .border(1.dp, if (focused) c.accent else c.outline, shape)
-            .padding(horizontal = Sumi.spacing.s4),
+            .background(c.surfaceRaised)
+            .border(1.dp, if (focused) c.accent else Color.Transparent, shape)
+            .padding(horizontal = Sumi.spacing.s5),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s2),
     ) {
@@ -151,7 +152,7 @@ fun AddTaskBar(
 
 /**
  * 1行・複数行の入力欄。上に小さなラベル、下に補足やエラー。
- * 枠は surface の面+outline、入力中は琥珀の枠。
+ * 灰の面だけで、入力中は白い枠、エラーは赤い枠。
  */
 @Composable
 fun SumiTextField(
@@ -175,7 +176,7 @@ fun SumiTextField(
     val borderColor = when {
         error != null -> c.danger
         focused -> c.accent
-        else -> c.outline
+        else -> Color.Transparent
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Sumi.spacing.s1)) {
         if (label != null) Text(label, style = Sumi.type.caption, color = c.textSecondary)
@@ -198,11 +199,11 @@ fun SumiTextField(
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 48.dp)
+                        .heightIn(min = 56.dp)
                         .clip(shape)
-                        .background(c.surface)
+                        .background(c.surfaceRaised)
                         .border(1.dp, borderColor, shape)
-                        .padding(horizontal = Sumi.spacing.s3, vertical = Sumi.spacing.s2),
+                        .padding(horizontal = Sumi.spacing.s4, vertical = Sumi.spacing.s3),
                     contentAlignment = if (singleLine) Alignment.CenterStart else Alignment.TopStart,
                 ) {
                     if (value.isEmpty() && placeholder != null) {

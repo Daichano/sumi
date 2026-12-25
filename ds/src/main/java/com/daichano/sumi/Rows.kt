@@ -16,13 +16,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /**
- * 一覧の1行の土台。左右は画面の余白、上下 12dp、下に区切り線。
+ * 一覧の1行の土台。左右は画面の余白、上下 14dp。行は余白で分け、線は引かない([divider] で足せる)。
  * 長押しはまとめて操作の入口に使う。
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -32,7 +34,7 @@ fun SumiListRow(
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     selected: Boolean = false,
-    divider: Boolean = true,
+    divider: Boolean = false,
     leading: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -48,7 +50,7 @@ fun SumiListRow(
                         Modifier.combinedClickable(onClick = { onClick?.invoke() }, onLongClick = onLongClick)
                     } else Modifier,
                 )
-                .padding(horizontal = Sumi.spacing.screen, vertical = Sumi.spacing.s3),
+                .padding(horizontal = Sumi.spacing.screen, vertical = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             leading?.invoke()
@@ -60,7 +62,7 @@ fun SumiListRow(
 
 /**
  * メール一覧の1行(fumi の受信箱)。
- * 未読は琥珀の点と太字。[importance] 3 以上で「!!」、2 で「!」。
+ * 題名を先に大きく出す。未読は白い太字、既読は灰。[importance] 3 以上で「!!」、2 で「!」。
  */
 @Composable
 fun MessageRow(
@@ -83,44 +85,30 @@ fun MessageRow(
         onClick = onClick,
         onLongClick = onLongClick,
         selected = selected,
-        leading = { Dot(if (unread) c.accent else Color.Transparent, Modifier.padding(top = 8.dp)) },
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s2), verticalAlignment = Alignment.CenterVertically) {
-            Row(
-                Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                val mark = when {
-                    importance >= 3 -> "!!"
-                    importance == 2 -> "!"
-                    else -> null
-                }
-                if (mark != null) Text(mark, style = Sumi.type.caption.copy(fontWeight = FontWeight.Bold), color = c.accent)
-                Text(
-                    sender,
-                    style = Sumi.type.caption.copy(fontWeight = if (unread) FontWeight.Bold else FontWeight.Medium),
-                    color = if (unread) c.textPrimary else c.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                if (account != null) {
-                    Text(account, style = Sumi.type.tag.copy(fontWeight = FontWeight.Normal), color = c.textTertiary, maxLines = 1)
-                }
+        Row(horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s3)) {
+            val mark = when {
+                importance >= 3 -> "!! "
+                importance == 2 -> "! "
+                else -> ""
             }
-            Text(time, style = Sumi.type.numeric, color = c.textSecondary)
+            Text(
+                mark + subject,
+                style = Sumi.type.heading.copy(fontWeight = if (unread) FontWeight.SemiBold else FontWeight.Normal),
+                color = if (unread) c.textPrimary else c.textSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).semantics { if (unread) stateDescription = "未読" },
+            )
+            Text(time, style = Sumi.type.numeric, color = c.textSecondary, modifier = Modifier.padding(top = 2.dp))
         }
         Text(
-            subject,
-            style = Sumi.type.list.copy(fontWeight = if (unread) FontWeight.Bold else FontWeight.Normal),
-            color = c.textPrimary,
-            maxLines = 2,
+            listOfNotNull(sender, account, snippet.ifBlank { null }).joinToString("、"),
+            style = Sumi.type.caption,
+            color = c.textSecondary,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        if (snippet.isNotBlank()) {
-            Text(snippet, style = Sumi.type.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
         if (tags != null) {
             Row(
                 Modifier.padding(top = Sumi.spacing.s1),
@@ -159,7 +147,7 @@ fun TaskRow(
                         Modifier.combinedClickable(onClick = { onClick?.invoke() }, onLongClick = onLongClick)
                     } else Modifier,
                 )
-                .padding(start = Sumi.spacing.screen - 12.dp, end = Sumi.spacing.screen),
+                .padding(start = Sumi.spacing.screen - 11.dp, end = Sumi.spacing.screen, top = Sumi.spacing.s1, bottom = Sumi.spacing.s1),
             verticalAlignment = Alignment.Top,
         ) {
             TaskCheck(checked = checked, onCheckedChange = onCheckedChange, label = if (checked) "未完了に戻す" else "完了にする")
@@ -171,7 +159,7 @@ fun TaskRow(
             ) {
                 Text(
                     title,
-                    style = Sumi.type.list.copy(textDecoration = if (checked) TextDecoration.LineThrough else null),
+                    style = Sumi.type.list.copy(fontWeight = if (checked) FontWeight.Normal else FontWeight.Medium, textDecoration = if (checked) TextDecoration.LineThrough else null),
                     color = if (checked) c.textTertiary else c.textPrimary,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,

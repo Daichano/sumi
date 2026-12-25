@@ -17,81 +17,56 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** sumi の色(tokens.json と同じ値)。ダークのみ。 */
+/** sumi の色(tokens.json と同じ値)。ダークのみ。画面は中立色だけで作り、色は Claude の提案と警告にだけ付ける。 */
 @Immutable
 data class SumiColors(
-    val bg: Color = Color(0xFF16171A),
-    val surface: Color = Color(0xFF1F2125),
-    val surfaceRaised: Color = Color(0xFF25272C),
-    val surfaceOverlay: Color = Color(0xFF2C2E33),
-    val outline: Color = Color(0xFF33363B),
-    val textPrimary: Color = Color(0xFFE6E6E6),
-    val textSecondary: Color = Color(0xFFA0A3A8),
-    val textTertiary: Color = Color(0xFF8A8D93),
-    val textDisabled: Color = Color(0xFF6E7178),
-    /** 琥珀。押せる・選択中・完了・今日 だけ。 */
-    val accent: Color = Color(0xFFF2B66D),
-    val onAccent: Color = Color(0xFF16171A),
-    val accentMuted: Color = Color(0x29F2B66D), // 0.16
+    val bg: Color = Color(0xFF0E0F11),
+    val surface: Color = Color(0xFF1A1B1E),
+    val surfaceRaised: Color = Color(0xFF26282C),
+    val surfaceOverlay: Color = Color(0xFF3A3D43),
+    val outline: Color = Color(0xFF2E3035),
+    val textPrimary: Color = Color(0xFFEDEEF0),
+    val textSecondary: Color = Color(0xFF9FA3AB),
+    val textTertiary: Color = Color(0xFF8D919A),
+    val textDisabled: Color = Color(0xFF6B6F77),
+    /** 白。主ボタン・完了・未読・進み具合 だけ。 */
+    val accent: Color = Color(0xFFEDEEF0),
+    val onAccent: Color = Color(0xFF121316),
+    val accentMuted: Color = Color(0x1FEDEEF0), // 0.12
+    /** Claude が考えたものの印。提案の札と、提案カードの地([claudeMuted])だけ。 */
+    val claude: Color = Color(0xFF9DB8FF),
+    val claudeMuted: Color = Color(0xFF252C45),
     val danger: Color = Color(0xFFF29A8E),
     val dangerMuted: Color = Color(0x24F29A8E), // 0.14
-    /** 予定・メール由来の印。面には使わない。 */
-    val info: Color = Color(0xFF8CC0F2),
-    val infoMuted: Color = Color(0x248CC0F2), // 0.14(タグの地だけ)
+    /** 予定・メール由来の印。色は付けず、少し明るい灰にする。 */
+    val info: Color = Color(0xFFC3C7CF),
+    val infoMuted: Color = Color(0x1FC3C7CF), // 0.12
+    /** 写真の上に載せる部品の地。 */
+    val scrim: Color = Color(0xDB26282C), // 0.86
 )
 
-/**
- * 色の組み合わせ。見た目を決めるまでの見比べ用で、既定は今までどおりの琥珀。
- * 部品は [Sumi.colors] だけを読むので、ここを替えると全部品の色が変わる。
- */
-enum class SumiPalette(val label: String, val colors: SumiColors) {
-    Amber("琥珀(今)", SumiColors()),
-    White(
-        "白",
-        SumiColors(
-            bg = Color(0xFF0A0A0B), surface = Color(0xFF151517), surfaceRaised = Color(0xFF1C1C1F), surfaceOverlay = Color(0xFF2A2A2E),
-            outline = Color(0xFF2E2E33), textPrimary = Color(0xFFFAFAFA), textSecondary = Color(0xFF9B9BA1), textTertiary = Color(0xFF85858C),
-            accent = Color(0xFFFAFAFA), onAccent = Color(0xFF0A0A0B), accentMuted = Color(0x24FAFAFA),
-        ),
-    ),
-    Iris(
-        "青紫",
-        SumiColors(
-            bg = Color(0xFF0C0D13), surface = Color(0xFF161822), surfaceRaised = Color(0xFF1C1F2B), surfaceOverlay = Color(0xFF2A2D3B),
-            outline = Color(0xFF2C3040), textPrimary = Color(0xFFF1F2F8), textSecondary = Color(0xFF9DA1B3), textTertiary = Color(0xFF858A9E),
-            accent = Color(0xFFA3A9FF), onAccent = Color(0xFF12132A), accentMuted = Color(0x2EA3A9FF),
-        ),
-    ),
-    Gauge(
-        "計器",
-        SumiColors(
-            bg = Color(0xFF080B0C), surface = Color(0xFF10181A), surfaceRaised = Color(0xFF162023), surfaceOverlay = Color(0xFF223033),
-            outline = Color(0xFF26363A), textPrimary = Color(0xFFE4F0F0), textSecondary = Color(0xFF86999B), textTertiary = Color(0xFF7A8D8F),
-            accent = Color(0xFF6CF0E4), onAccent = Color(0xFF04201E), accentMuted = Color(0x296CF0E4),
-        ),
-    ),
-}
-
-/** 4dp 刻みの余白。[screen] は画面の左右(カバー画面 16 / 内画面 24)。 */
+/** 4dp 刻みの余白。[screen] は文字の左右(カバー画面 24 / 内画面 32)、[card] は面の左右(12 / 20)。 */
 @Immutable
 data class SumiSpacing(
     val s1: Dp = 4.dp,
     val s2: Dp = 8.dp,
     val s3: Dp = 12.dp,
     val s4: Dp = 16.dp,
+    val s5: Dp = 20.dp,
     val s6: Dp = 24.dp,
     val s8: Dp = 32.dp,
     val s12: Dp = 48.dp,
-    val screen: Dp = 16.dp,
+    val screen: Dp = 24.dp,
+    val card: Dp = 12.dp,
 )
 
 @Immutable
 data class SumiRadius(
-    val xs: Dp = 4.dp,
-    val sm: Dp = 8.dp,
-    val md: Dp = 12.dp,
-    val lg: Dp = 16.dp,
-    val xl: Dp = 24.dp,
+    val xs: Dp = 8.dp,
+    val sm: Dp = 16.dp,
+    val md: Dp = 22.dp,
+    val lg: Dp = 28.dp,
+    val xl: Dp = 32.dp,
     val full: Dp = 9999.dp,
 )
 
@@ -122,11 +97,11 @@ object Sumi {
  * M3 の部品を使っても sumi の色になるよう、colorScheme も対応させる。
  */
 @Composable
-fun SumiTheme(palette: SumiPalette = SumiPalette.Amber, content: @Composable () -> Unit) {
-    val colors = palette.colors
+fun SumiTheme(content: @Composable () -> Unit) {
+    val colors = SumiColors()
     val type = sumiTypography()
     val wide = LocalConfiguration.current.screenWidthDp >= 600
-    val spacing = SumiSpacing(screen = if (wide) 24.dp else 16.dp)
+    val spacing = if (wide) SumiSpacing(screen = 32.dp, card = 20.dp) else SumiSpacing()
     val radius = SumiRadius()
 
     val scheme = darkColorScheme(

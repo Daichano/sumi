@@ -1,6 +1,6 @@
 package com.daichano.sumi
 
-import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,11 +50,11 @@ fun OtpCard(
         }
     }
     SumiCard(
-        modifier = modifier.border(1.dp, c.outline, RoundedCornerShape(Sumi.radius.md)),
+        modifier = modifier,
         onClick = onClick,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            horizontal = Sumi.spacing.s4,
-            vertical = Sumi.spacing.s3,
+            horizontal = Sumi.spacing.s5,
+            vertical = Sumi.spacing.s4,
         ),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s3)) {
@@ -66,7 +66,7 @@ fun OtpCard(
                         fontSize = 24.sp,
                         lineHeight = 1.3.em,
                         letterSpacing = 0.12.em,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                     ),
                     color = c.textPrimary,
                     modifier = Modifier.semantics { contentDescription = "認証コード ${code.toList().joinToString(" ")}" },
@@ -78,19 +78,19 @@ fun OtpCard(
                     onCopy()
                     copied = true
                 },
-                variant = SumiButtonVariant.Outlined,
+                variant = SumiButtonVariant.Tonal,
                 size = SumiButtonSize.Medium,
             )
         }
     }
 }
 
-/** バーの中のボタン1つ分。最初のものが主(琥珀)、残りは控えめ。 */
+/** バーの中のボタン1つ分。最初のものが主(白)、残りは控えめ。 */
 data class BarAction(val label: String, val onClick: () -> Unit)
 
 /**
  * お知らせの帯(HTML 表示枠の上「外部の画像 3件を止めています / 表示 / テキスト」など)。
- * 枠線だけで、面は塗らない。
+ * 薄い面に文字ボタンを並べる。
  */
 @Composable
 fun NoticeBar(
@@ -104,8 +104,8 @@ fun NoticeBar(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .border(1.dp, c.outline, shape)
-            .padding(start = Sumi.spacing.s3, end = Sumi.spacing.s1, top = 2.dp, bottom = 2.dp),
+            .background(c.surface)
+            .padding(start = Sumi.spacing.s4, end = Sumi.spacing.s1, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s2),
     ) {

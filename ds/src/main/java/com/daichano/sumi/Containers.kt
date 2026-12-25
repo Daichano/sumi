@@ -34,17 +34,17 @@ import androidx.compose.ui.unit.dp
 /** カードの見た目。Filled=surface の面、Outlined=枠線だけ。 */
 enum class SumiCardVariant { Filled, Outlined }
 
-/** カード。内側 16dp、角丸 md。影は使わない。 */
+/** カード。内側 20dp、角丸 lg。影は使わない。面が要らないときは余白だけで分ける。 */
 @Composable
 fun SumiCard(
     modifier: Modifier = Modifier,
     variant: SumiCardVariant = SumiCardVariant.Filled,
     onClick: (() -> Unit)? = null,
-    contentPadding: PaddingValues = PaddingValues(Sumi.spacing.s4),
+    contentPadding: PaddingValues = PaddingValues(Sumi.spacing.s5),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = Sumi.colors
-    val shape = RoundedCornerShape(Sumi.radius.md)
+    val shape = RoundedCornerShape(Sumi.radius.lg)
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -79,7 +79,7 @@ fun SumiInfoCard(
             if (dot != null) Dot(dot)
             Text(
                 label,
-                style = Sumi.type.caption.copy(fontWeight = if (dot == null) FontWeight.Bold else FontWeight.Medium),
+                style = Sumi.type.caption.copy(fontWeight = if (dot == null) FontWeight.SemiBold else FontWeight.Medium),
                 color = Sumi.colors.textSecondary,
             )
         }
@@ -98,7 +98,7 @@ fun SumiTag(text: String, modifier: Modifier = Modifier, tone: SumiTone = SumiTo
         SumiTone.Accent -> c.accentMuted to c.accent
         SumiTone.Danger -> c.dangerMuted to c.danger
         SumiTone.Info -> c.infoMuted to c.info
-        SumiTone.Neutral -> c.surfaceOverlay to c.textSecondary
+        SumiTone.Neutral -> c.surfaceRaised to c.textSecondary
     }
     Text(
         text,
@@ -131,8 +131,8 @@ fun Avatar(initial: String, modifier: Modifier = Modifier, size: androidx.compos
 }
 
 /**
- * 画面の見出し。上に小さなアプリ名、横に件数(琥珀)、右端に操作。
- * 例: fumi / 受信箱 12
+ * 画面の見出し。大きな題名と、下に一言([subtitle])。右端に操作。
+ * 例: 受信箱 / 要対応が2件
  */
 @Composable
 fun ScreenHeader(
@@ -140,14 +140,15 @@ fun ScreenHeader(
     modifier: Modifier = Modifier,
     overline: String? = null,
     count: Int? = null,
+    subtitle: String? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val c = Sumi.colors
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = Sumi.spacing.screen, end = Sumi.spacing.s2, top = Sumi.spacing.s6, bottom = Sumi.spacing.s2),
-        verticalAlignment = Alignment.Bottom,
+            .padding(start = Sumi.spacing.screen, end = Sumi.spacing.s3, top = Sumi.spacing.s8, bottom = Sumi.spacing.s4),
+        verticalAlignment = Alignment.Top,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Sumi.spacing.s1)) {
             if (overline != null) {
@@ -156,7 +157,7 @@ fun ScreenHeader(
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     title,
-                    style = Sumi.type.title,
+                    style = Sumi.type.display,
                     color = c.textPrimary,
                     modifier = Modifier.semantics { heading() },
                 )
@@ -165,11 +166,12 @@ fun ScreenHeader(
                     Text(
                         "$count",
                         style = Sumi.type.numeric.copy(fontSize = Sumi.type.body.fontSize, fontWeight = FontWeight.Medium),
-                        color = c.accent,
+                        color = c.textSecondary,
                         modifier = Modifier.padding(bottom = 4.dp),
                     )
                 }
             }
+            if (subtitle != null) Text(subtitle, style = Sumi.type.list, color = c.textSecondary)
         }
         Row(verticalAlignment = Alignment.CenterVertically, content = actions)
     }
@@ -194,7 +196,7 @@ fun TopBar(
         if (onBack != null) {
             SumiIconButton(SumiIcons.Back, contentDescription = backLabel, onClick = onBack)
         } else {
-            Spacer(Modifier.width(44.dp))
+            Spacer(Modifier.width(48.dp))
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             if (center != null) {
@@ -208,7 +210,7 @@ fun TopBar(
             }
         }
         Row(
-            modifier = Modifier.widthIn(min = 44.dp),
+            modifier = Modifier.widthIn(min = 48.dp),
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
             content = actions,
@@ -216,18 +218,17 @@ fun TopBar(
     }
 }
 
-/** 画面の下に固定する操作の帯(上に区切り線)。例: 転送 / 返信。 */
+/** 画面の下に固定する操作の帯。例: 転送 / 返信。 */
 @Composable
 fun BottomActionBar(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
     Column(modifier.fillMaxWidth().background(Sumi.colors.bg)) {
-        SumiDivider()
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(start = Sumi.spacing.screen, end = Sumi.spacing.screen, top = 10.dp, bottom = Sumi.spacing.s4),
+                .padding(start = Sumi.spacing.s5, end = Sumi.spacing.s5, top = 10.dp, bottom = Sumi.spacing.s5),
             horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s2),
             verticalAlignment = Alignment.CenterVertically,
             content = content,

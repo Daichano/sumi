@@ -62,7 +62,7 @@ fun ResultBar(
         Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
             Text(
                 title,
-                style = Sumi.type.list.copy(fontWeight = FontWeight.Bold),
+                style = Sumi.type.list.copy(fontWeight = FontWeight.SemiBold),
                 color = if (result == SumiResult.Failed) c.danger else c.textPrimary,
             )
             if (detail != null) Text(detail, style = Sumi.type.caption, color = c.textSecondary)
@@ -96,7 +96,7 @@ fun UndoBar(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(RoundedCornerShape(Sumi.radius.md))
-            .background(c.surfaceOverlay)
+            .background(c.surfaceRaised)
             .semantics { liveRegion = LiveRegionMode.Polite }
             .padding(start = Sumi.spacing.s4, end = Sumi.spacing.s2),
         verticalAlignment = Alignment.CenterVertically,
@@ -120,14 +120,12 @@ fun ProgressCard(
     Column(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Sumi.radius.md))
-            .background(c.surface)
-            .padding(start = Sumi.spacing.s4, end = Sumi.spacing.s4, top = 10.dp, bottom = Sumi.spacing.s4),
+            .padding(vertical = Sumi.spacing.s2),
         verticalArrangement = Arrangement.spacedBy(Sumi.spacing.s2),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(title, style = Sumi.type.list.copy(fontWeight = FontWeight.Bold), color = c.textPrimary)
+                Text(title, style = Sumi.type.list.copy(fontWeight = FontWeight.SemiBold), color = c.textPrimary)
                 Text(detail, style = Sumi.type.caption, color = c.textSecondary)
             }
             if (onStop != null) {
@@ -139,7 +137,7 @@ fun ProgressCard(
                 .fillMaxWidth()
                 .height(4.dp)
                 .clip(RoundedCornerShape(2.dp))
-                .background(c.outline)
+                .background(c.surfaceRaised)
                 .semantics {
                     contentDescription = title
                     progressBarRangeInfo = ProgressBarRangeInfo(p, 0f..1f)

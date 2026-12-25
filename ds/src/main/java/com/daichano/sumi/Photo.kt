@@ -1,6 +1,8 @@
 package com.daichano.sumi
 
 import android.view.HapticFeedbackConstants
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,9 +21,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -29,34 +32,34 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
-private val Scrim = Color(0xB816171A)
-
-/** 写真の上に載せる小さな文字(「今」「提案」「採用」)。 */
+/** 写真の上に載せる小さな文字(「採用」など)。 */
 @Composable
 fun PhotoLabel(text: String, modifier: Modifier = Modifier) {
     Text(
@@ -65,9 +68,9 @@ fun PhotoLabel(text: String, modifier: Modifier = Modifier) {
         color = Color.White,
         maxLines = 1,
         modifier = modifier
-            .clip(RoundedCornerShape(Sumi.radius.xs))
-            .background(Scrim)
-            .padding(horizontal = 6.dp, vertical = 1.dp),
+            .clip(CircleShape)
+            .background(Sumi.colors.scrim)
+            .padding(horizontal = 10.dp, vertical = 2.dp),
     )
 }
 
@@ -109,7 +112,7 @@ fun PhotoTile(
                     .padding(6.dp)
                     .size(26.dp)
                     .clip(CircleShape)
-                    .background(if (selected) c.accent else Color(0x7316171A))
+                    .background(if (selected) c.accent else Color(0x730E0F11))
                     .then(if (selected) Modifier else Modifier.border(2.dp, Color.White, CircleShape)),
                 contentAlignment = Alignment.Center,
             ) {
@@ -120,74 +123,48 @@ fun PhotoTile(
 }
 
 /**
- * 今と提案の見比べ。真ん中の線を左右に動かすと、左に [before]、右に [after] が見える。
- * 2 つは同じ大きさで描くこと。
+ * 今と提案の見比べ。下の「今 / 提案」を押すと、同じ位置のまま切り替わる。
+ * 2 つは同じ大きさで描くこと。画面いっぱいに出すときは [shape] に RectangleShape を渡す。
  */
 @Composable
 fun CompareView(
     modifier: Modifier = Modifier,
     beforeLabel: String = "今",
     afterLabel: String = "提案",
+    shape: Shape = RoundedCornerShape(Sumi.radius.md),
     before: @Composable BoxScope.() -> Unit,
     after: @Composable BoxScope.() -> Unit,
 ) {
-    var split by remember { mutableFloatStateOf(0.5f) }
-    var width by remember { mutableFloatStateOf(1f) }
-    Box(
-        modifier
-            .clip(RoundedCornerShape(Sumi.radius.md))
-            .onSizeChanged { width = it.width.toFloat().coerceAtLeast(1f) }
-            .semantics {
-                contentDescription = "${beforeLabel}と${afterLabel}の見比べ"
-                progressBarRangeInfo = ProgressBarRangeInfo(split, 0f..1f)
-                setProgress { split = it.coerceIn(0f, 1f); true }
-            }
-            .pointerInput(Unit) {
-                // 横に動かしたときだけ受け取り、縦のスクロールは親に渡す
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    val start = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
-                    if (start != null) {
-                        split = (start.position.x / width).coerceIn(0f, 1f)
-                        horizontalDrag(start.id) { change ->
-                            split = (change.position.x / width).coerceIn(0f, 1f)
-                            change.consume()
-                        }
-                    }
-                }
-            },
-    ) {
-        Box(Modifier.fillMaxSize(), content = after)
-        Box(
-            Modifier
-                .fillMaxSize()
-                .drawWithContent { clipRect(right = size.width * split) { this@drawWithContent.drawContent() } },
-            content = before,
-        )
-        Box(
-            Modifier
-                .fillMaxSize()
-                .drawBehind {
-                    val x = size.width * split
-                    drawLine(Color.White, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1.5.dp.toPx())
-                },
-        )
+    val c = Sumi.colors
+    var showAfter by rememberSaveable { mutableStateOf(true) }
+    val shown by animateFloatAsState(if (showAfter) 1f else 0f, tween(150), label = "compare")
+    Box(modifier.clip(shape)) {
+        Box(Modifier.fillMaxSize(), content = before)
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown }, content = after)
         Row(
             Modifier
-                .align(Alignment.CenterStart)
-                .offset { IntOffset((width * split - 22.dp.toPx()).roundToInt(), 0) }
-                .size(44.dp)
+                .align(Alignment.BottomCenter)
+                .padding(bottom = Sumi.spacing.s4)
                 .clip(CircleShape)
-                .background(Scrim)
-                .border(1.5.dp, Color.White, CircleShape),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
+                .background(c.scrim)
+                .padding(4.dp)
+                .selectableGroup(),
         ) {
-            Icon(SumiIcons.Back, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
-            Icon(SumiIcons.Forward, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
+            listOf(false to beforeLabel, true to afterLabel).forEach { (value, label) ->
+                val selected = showAfter == value
+                Box(
+                    Modifier
+                        .height(44.dp)
+                        .clip(CircleShape)
+                        .background(if (selected) c.accent else Color.Transparent)
+                        .selectable(selected = selected, role = Role.Tab, onClick = { showAfter = value })
+                        .padding(horizontal = Sumi.spacing.s6),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(label, style = Sumi.type.label, color = if (selected) c.onAccent else c.textPrimary)
+                }
+            }
         }
-        PhotoLabel(beforeLabel, Modifier.align(Alignment.TopStart).padding(Sumi.spacing.s2))
-        PhotoLabel(afterLabel, Modifier.align(Alignment.TopEnd).padding(Sumi.spacing.s2))
     }
 }
 

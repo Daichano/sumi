@@ -36,7 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 /**
- * Things 3 風の丸チェック。押すと縮んで戻り、琥珀で塗られてチェックが弾む(約 0.4 秒)。
+ * Things 3 風の丸チェック。押すと縮んで戻り、白く塗られてチェックが弾む(約 0.4 秒)。
  * 完了にしたときだけ軽く振動する。タップ領域は 44dp。
  */
 @Composable
@@ -111,12 +111,6 @@ fun TaskCheck(
                         style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
                     )
                 }
-            } else {
-                drawPath(
-                    mark,
-                    c.textSecondary.copy(alpha = 0.4f),
-                    style = Stroke(thin, cap = StrokeCap.Round, join = StrokeJoin.Round),
-                )
             }
         }
     }
