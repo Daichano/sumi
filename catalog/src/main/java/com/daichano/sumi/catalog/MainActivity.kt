@@ -65,6 +65,7 @@ import com.daichano.sumi.SumiDivider
 import com.daichano.sumi.SumiFab
 import com.daichano.sumi.SumiIcons
 import com.daichano.sumi.SumiInfoCard
+import com.daichano.sumi.SumiPalette
 import com.daichano.sumi.SumiTag
 import com.daichano.sumi.SumiTextField
 import com.daichano.sumi.SumiTheme
@@ -78,15 +79,16 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            SumiTheme {
-                Catalog()
+            var palette by rememberSaveable { mutableStateOf(SumiPalette.Amber) }
+            SumiTheme(palette) {
+                Catalog(palette, { palette = it })
             }
         }
     }
 }
 
 @Composable
-private fun Catalog() {
+private fun Catalog(palette: SumiPalette, onPalette: (SumiPalette) -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Column(
         Modifier
@@ -97,16 +99,21 @@ private fun Catalog() {
         Box(Modifier.weight(1f)) {
             when (tab) {
                 0 -> PartsScreen()
-                1 -> FumiInboxSample()
-                2 -> FumiDetailSample()
+                1 -> PhotoSample()
+                2 -> FumiInboxSample()
+                3 -> FumiDetailSample()
                 else -> TaneTodaySample()
             }
         }
+        // 色の見比べ。どの画面でもその場で替わる
+        SumiChipRow(Modifier.background(Sumi.colors.bg)) {
+            SumiPalette.entries.forEach { p -> SumiChip(p.label, selected = p == palette, onClick = { onPalette(p) }) }
+        }
         BottomTabBar(
-            items = listOf("部品", "受信箱", "メール", "今日"),
+            items = listOf("部品", "写真", "受信箱", "メール", "今日"),
             selectedIndex = tab,
             onSelect = { tab = it },
-            badges = mapOf(1 to 12),
+            badges = mapOf(2 to 12),
             modifier = Modifier.navigationBarsPadding(),
         )
     }
@@ -240,6 +247,8 @@ private fun PartsScreen() {
                 actions = listOf(BarAction("表示") {}, BarAction("テキスト") {}),
             )
         }
+
+        FeedbackParts()
 
         CollapsibleSection("折りたたみ", count = 2) {
             Text(

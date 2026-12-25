@@ -63,6 +63,11 @@ setContent {
 | `SumiCard`・`SumiInfoCard` | カード、見出し付きカード(要約・予定の候補) |
 | `SumiTag`(Accent / Danger / Info / Neutral)・`Dot`・`Avatar` | 要返信・支払い・予定の候補、未読の点 |
 | `SumiListRow`・`MessageRow`・`TaskRow` | 一覧の行(メール・タスク) |
+| `ProposalCard` | Claude の提案。反映する / 直す / 見送る。反映するまで何も変えない |
+| `CompareView`・`PhotoLabel` | 今と提案の見比べ(線を動かす) |
+| `PhotoTile`・`SelectionBar` | 写真の一覧、長押しで選択、選択中の上の帯 |
+| `SumiSlider` | 調整。変えた項目だけ印、名前の 2 回押しで戻す |
+| `UndoBar`・`ResultBar`・`ProgressCard` | 元に戻す(4 秒)、完了・失敗・送信待ち、進み具合 |
 | `OtpCard`・`formatOtp` | 認証コードのカード |
 | `NoticeBar`・`BarAction` | HTML 表示枠の上の帯(外部の画像 N件を止めています / 表示 / テキスト) |
 | `ScreenHeader`・`TopBar`・`BottomActionBar`・`EmptyState`・`SumiDivider` | 画面の枠 |

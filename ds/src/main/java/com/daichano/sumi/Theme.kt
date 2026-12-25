@@ -40,6 +40,38 @@ data class SumiColors(
     val infoMuted: Color = Color(0x248CC0F2), // 0.14(タグの地だけ)
 )
 
+/**
+ * 色の組み合わせ。見た目を決めるまでの見比べ用で、既定は今までどおりの琥珀。
+ * 部品は [Sumi.colors] だけを読むので、ここを替えると全部品の色が変わる。
+ */
+enum class SumiPalette(val label: String, val colors: SumiColors) {
+    Amber("琥珀(今)", SumiColors()),
+    White(
+        "白",
+        SumiColors(
+            bg = Color(0xFF0A0A0B), surface = Color(0xFF151517), surfaceRaised = Color(0xFF1C1C1F), surfaceOverlay = Color(0xFF2A2A2E),
+            outline = Color(0xFF2E2E33), textPrimary = Color(0xFFFAFAFA), textSecondary = Color(0xFF9B9BA1), textTertiary = Color(0xFF85858C),
+            accent = Color(0xFFFAFAFA), onAccent = Color(0xFF0A0A0B), accentMuted = Color(0x24FAFAFA),
+        ),
+    ),
+    Iris(
+        "青紫",
+        SumiColors(
+            bg = Color(0xFF0C0D13), surface = Color(0xFF161822), surfaceRaised = Color(0xFF1C1F2B), surfaceOverlay = Color(0xFF2A2D3B),
+            outline = Color(0xFF2C3040), textPrimary = Color(0xFFF1F2F8), textSecondary = Color(0xFF9DA1B3), textTertiary = Color(0xFF858A9E),
+            accent = Color(0xFFA3A9FF), onAccent = Color(0xFF12132A), accentMuted = Color(0x2EA3A9FF),
+        ),
+    ),
+    Gauge(
+        "計器",
+        SumiColors(
+            bg = Color(0xFF080B0C), surface = Color(0xFF10181A), surfaceRaised = Color(0xFF162023), surfaceOverlay = Color(0xFF223033),
+            outline = Color(0xFF26363A), textPrimary = Color(0xFFE4F0F0), textSecondary = Color(0xFF86999B), textTertiary = Color(0xFF7A8D8F),
+            accent = Color(0xFF6CF0E4), onAccent = Color(0xFF04201E), accentMuted = Color(0x296CF0E4),
+        ),
+    ),
+}
+
 /** 4dp 刻みの余白。[screen] は画面の左右(カバー画面 16 / 内画面 24)。 */
 @Immutable
 data class SumiSpacing(
@@ -90,8 +122,8 @@ object Sumi {
  * M3 の部品を使っても sumi の色になるよう、colorScheme も対応させる。
  */
 @Composable
-fun SumiTheme(content: @Composable () -> Unit) {
-    val colors = SumiColors()
+fun SumiTheme(palette: SumiPalette = SumiPalette.Amber, content: @Composable () -> Unit) {
+    val colors = palette.colors
     val type = sumiTypography()
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     val spacing = SumiSpacing(screen = if (wide) 24.dp else 16.dp)

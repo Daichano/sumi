@@ -19,6 +19,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -41,25 +43,38 @@ fun SumiChip(
 ) {
     val c = Sumi.colors
     val shape = RoundedCornerShape(Sumi.radius.sm)
-    Row(
+    // 見た目は 32dp、押せる範囲は 44dp
+    Box(
         modifier = modifier
-            .heightIn(min = 32.dp)
-            .clip(shape)
-            .background(if (selected) c.accentMuted else Color.Transparent)
-            .border(1.dp, if (selected) c.accent else c.outline, shape)
-            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
-            .padding(horizontal = Sumi.spacing.s3),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s1),
+            .heightIn(min = 44.dp)
+            .selectable(
+                selected = selected,
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.Tab,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text,
-            style = Sumi.type.caption.copy(fontWeight = FontWeight.Medium),
-            color = if (selected) c.textPrimary else c.textSecondary,
-            maxLines = 1,
-        )
-        if (count != null) {
-            Text("$count", style = Sumi.type.numeric, color = c.textSecondary)
+        Row(
+            modifier = Modifier
+                .heightIn(min = 32.dp)
+                .clip(shape)
+                .background(if (selected) c.accentMuted else Color.Transparent)
+                .border(1.dp, if (selected) c.accent else c.outline, shape)
+                .padding(horizontal = Sumi.spacing.s3),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s1),
+        ) {
+            Text(
+                text,
+                style = Sumi.type.caption.copy(fontWeight = FontWeight.Medium),
+                color = if (selected) c.textPrimary else c.textSecondary,
+                maxLines = 1,
+            )
+            if (count != null) {
+                Text("$count", style = Sumi.type.numeric, color = c.textSecondary)
+            }
         }
     }
 }
