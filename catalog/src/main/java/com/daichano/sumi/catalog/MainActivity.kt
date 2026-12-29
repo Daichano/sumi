@@ -306,7 +306,7 @@ private fun FumiInboxSample() {
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize()) {
             item {
-                ScreenHeader(title = "受信箱", subtitle = "要対応が2件") {
+                ScreenHeader(title = "受信箱", subtitle = "要対応が2件", compact = true) {
                     SumiIconButton(SumiIcons.Search, contentDescription = "検索", onClick = {})
                 }
             }

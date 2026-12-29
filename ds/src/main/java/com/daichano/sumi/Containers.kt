@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /** カードの見た目。Filled=surface の面、Outlined=枠線だけ。 */
 enum class SumiCardVariant { Filled, Outlined }
@@ -142,14 +143,21 @@ fun ScreenHeader(
     overline: String? = null,
     count: Int? = null,
     subtitle: String? = null,
+    /** 一覧を多く見せたい画面用。題名を小さくし、上下の余白を詰める。 */
+    compact: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val c = Sumi.colors
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = Sumi.spacing.screen, end = Sumi.spacing.s3, top = Sumi.spacing.s8, bottom = Sumi.spacing.s4),
-        verticalAlignment = Alignment.Top,
+            .padding(
+                start = Sumi.spacing.screen,
+                end = Sumi.spacing.s3,
+                top = if (compact) Sumi.spacing.s3 else Sumi.spacing.s8,
+                bottom = if (compact) Sumi.spacing.s2 else Sumi.spacing.s4,
+            ),
+        verticalAlignment = if (compact) Alignment.CenterVertically else Alignment.Top,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Sumi.spacing.s1)) {
             if (overline != null) {
@@ -158,7 +166,7 @@ fun ScreenHeader(
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     title,
-                    style = Sumi.type.display,
+                    style = if (compact) Sumi.type.heading.copy(fontSize = 20.sp) else Sumi.type.display,
                     color = c.textPrimary,
                     modifier = Modifier.semantics { heading() },
                 )
@@ -172,7 +180,7 @@ fun ScreenHeader(
                     )
                 }
             }
-            if (subtitle != null) Text(subtitle, style = Sumi.type.list, color = c.textSecondary)
+            if (subtitle != null) Text(subtitle, style = if (compact) Sumi.type.caption else Sumi.type.list, color = c.textSecondary)
         }
         Row(verticalAlignment = Alignment.CenterVertically, content = actions)
     }

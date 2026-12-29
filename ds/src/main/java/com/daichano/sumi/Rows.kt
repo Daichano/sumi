@@ -15,16 +15,20 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
- * 一覧の1行の土台。左右は画面の余白、上下 14dp。行は余白で分け、線は引かない([divider] で足せる)。
+ * 一覧の1行の土台。左右は画面の余白、上下は [verticalPadding]。行は余白で分け、線は引かない([divider] で足せる)。
  * 長押しはまとめて操作の入口に使う。
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -35,6 +39,7 @@ fun SumiListRow(
     onLongClick: (() -> Unit)? = null,
     selected: Boolean = false,
     divider: Boolean = false,
+    verticalPadding: Dp = 14.dp,
     leading: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -50,7 +55,7 @@ fun SumiListRow(
                         Modifier.combinedClickable(onClick = { onClick?.invoke() }, onLongClick = onLongClick)
                     } else Modifier,
                 )
-                .padding(horizontal = Sumi.spacing.screen, vertical = 14.dp),
+                .padding(horizontal = Sumi.spacing.screen, vertical = verticalPadding),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             leading?.invoke()
@@ -62,7 +67,8 @@ fun SumiListRow(
 
 /**
  * メール一覧の1行(fumi の受信箱)。
- * 題名を先に大きく出す。未読は白い太字、既読は灰。[importance] 3 以上で「!!」、2 で「!」。
+ * 1段目に題名と時刻、2段目に差出人・要約とラベル。1画面に多く出すため、題名は1行([importance] 2 以上だけ2行まで)。
+ * 未読は白い文字と左の点、既読は灰。[importance] 3 以上で「!!」、2 で「!」。
  */
 @Composable
 fun MessageRow(
@@ -85,8 +91,15 @@ fun MessageRow(
         onClick = onClick,
         onLongClick = onLongClick,
         selected = selected,
+        verticalPadding = 10.dp,
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s3)) {
+        Row(
+            Modifier.drawBehind {
+                // 未読の点は左の余白に描く(題名の位置をそろえたままにする)
+                if (unread) drawCircle(c.textPrimary, radius = 3.dp.toPx(), center = Offset(-12.dp.toPx(), 11.dp.toPx()))
+            },
+            horizontalArrangement = Arrangement.spacedBy(Sumi.spacing.s3),
+        ) {
             val mark = when {
                 importance >= 3 -> "!! "
                 importance == 2 -> "! "
@@ -94,27 +107,27 @@ fun MessageRow(
             }
             Text(
                 mark + subject,
-                style = Sumi.type.heading.copy(fontWeight = if (unread) FontWeight.SemiBold else FontWeight.Normal),
+                style = Sumi.type.list.copy(fontWeight = if (unread) FontWeight.Medium else FontWeight.Normal),
                 color = if (unread) c.textPrimary else c.textSecondary,
-                maxLines = 2,
+                maxLines = if (importance >= 2) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f).semantics { if (unread) stateDescription = "未読" },
             )
-            Text(time, style = Sumi.type.numeric, color = c.textSecondary, modifier = Modifier.padding(top = 2.dp))
+            Text(time, style = Sumi.type.numeric.copy(fontSize = 13.sp), color = c.textSecondary)
         }
-        Text(
-            listOfNotNull(sender, account, snippet.ifBlank { null }).joinToString("、"),
-            style = Sumi.type.caption,
-            color = c.textSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (tags != null) {
-            Row(
-                Modifier.padding(top = Sumi.spacing.s1),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                content = tags,
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                listOfNotNull(sender, account, snippet.ifBlank { null }).joinToString("、"),
+                style = Sumi.type.caption.copy(fontSize = 13.sp),
+                color = c.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
             )
+            tags?.invoke(this)
         }
     }
 }
